@@ -91,7 +91,18 @@ with titulo_col:
     st.title("Amon AI")
 st.caption("Seu assistente de educação financeira, com respostas práticas em português.")
 
-chat_tab, simulador_tab = st.tabs(["Chat com IA", "Simulador de juros"])
+chat_tab, simulador_tab = st.tabs(
+    ["Chat com IA", "Simulador de juros"], on_change="rerun"
+)
+
+pergunta = None
+if chat_tab.open:
+    pergunta = st.chat_input(
+        "Ex.: Como montar minha reserva de emergência?",
+        key="pergunta_chat",
+        max_chars=2000,
+        disabled=not bool(api_key) or not bool(modelo),
+    )
 
 with chat_tab:
     for mensagem in st.session_state.mensagens:
@@ -104,11 +115,6 @@ with chat_tab:
     if not api_key:
         st.info("Configure sua chave do OpenRouter na barra lateral para começar.")
 
-    pergunta = st.chat_input(
-        "Ex.: Como montar minha reserva de emergência?",
-        max_chars=2000,
-        disabled=not bool(api_key) or not bool(modelo),
-    )
     if pergunta:
         # Primeiro registra a pergunta para a interface. Ao modelo, envia apenas
         # o histórico ANTERIOR ([:-1]), evitando duplicação.
